@@ -1,0 +1,16 @@
+{
+  "name": "@atv/server",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Localhost-only Node server: log library, projects, project files, prices, and the opt-in Claude work profile. Mounted as Vite middleware in dev.",
+  "type": "module",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.6.0",
+    "@atv/evidence": "0.1.0",
+    "@atv/ingest": "0.1.0",
+    "@atv/profile": "0.1.0"
+  }
+}

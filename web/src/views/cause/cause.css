@@ -1,0 +1,618 @@
+/* The Cause view: pictures first. Colours come from tokens.css (light and dark); every status is also a word or a
+   glyph, so colour only reinforces it. */
+
+.cv-main {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+.cv-main {
+  margin-top: 14px;
+}
+.cv-grid.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cv-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.cv-main .card {
+  margin: 0;
+}
+/* Grid children may shrink below their content; wide parts (the timeline plot, the bisect strip) scroll or clip inside. */
+.cv-main > *,
+.cv-grid > * {
+  min-width: 0;
+}
+@media (max-width: 1100px) {
+  .cv-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── fail → fix → pass timeline ───────────────────────────────── */
+.cv-tl-scroll {
+  overflow-x: auto;
+}
+.cv-tl-plot {
+  min-width: 640px;
+  padding: 4px 0 2px;
+}
+.cv-tl-axis,
+.cv-tl-lane {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+.cv-tl-axis > div {
+  position: relative;
+  height: 18px;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.cv-tl-axis > div > span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.cv-tl-axis > div > span:first-child {
+  transform: none;
+}
+.cv-tl-axis > div > span:last-child {
+  transform: translateX(-100%);
+}
+.cv-tl-lane {
+  min-height: 44px;
+  border-top: 1px solid var(--border);
+}
+.cv-tl-name {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--text);
+}
+.cv-tl-track {
+  position: relative;
+  height: 44px;
+  margin: 0 14px;
+}
+.cv-tl-rail {
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  top: 21px;
+  height: 2px;
+  background: var(--border-strong);
+}
+.cv-tl-grid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed var(--border);
+}
+.cv-tl-mark {
+  position: absolute;
+  top: 9px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1.5px solid currentColor;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+.cv-tl-count {
+  position: absolute;
+  top: -8px;
+  right: -9px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 10px;
+  line-height: 16px;
+}
+.cv-tl-bar {
+  position: absolute;
+  top: 10px;
+  z-index: 1;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1.5px solid currentColor;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 21px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.cv-tl-bar span {
+  pointer-events: none;
+}
+.cv-tl-bar.hatched {
+  background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, currentColor 22%, transparent) 5px 8px);
+}
+.cv-tl-mark:focus-visible,
+.cv-tl-bar:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.cv-tl-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.cv-tl-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cv-tl-mark.static,.cv-tl-bar.static {
+  position: static;
+  margin: 0;
+  display: inline-grid;
+  cursor: default;
+}
+.cv-tl-mark.static {
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+}
+.cv-tl-bar.static {
+  width: 26px;
+  min-width: 0;
+  height: 14px;
+}
+
+/* ── did the fix target the cause? ────────────────────────────── */
+.cv-fix-files,
+.cv-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cv-fix-files li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(60px, 120px) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.cv-tag {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.cv-tag.test {
+  background: color-mix(in srgb, var(--c-test) 18%, var(--surface));
+  color: var(--c-test);
+}
+.cv-tag.code {
+  background: color-mix(in srgb, var(--c-explore) 16%, var(--surface));
+  color: var(--c-explore);
+}
+.cv-fix-name {
+  font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cv-diffbar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+}
+.cv-diffbar i {
+  display: block;
+  min-width: 2px;
+  border-radius: 2px;
+}
+.cv-diffbar .add {
+  background: var(--good-fg);
+}
+.cv-diffbar .del {
+  background: var(--bad-fg);
+}
+.cv-checklist {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+.cv-check {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 6px;
+}
+.cv-check-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  font-size: 12px;
+  font-weight: 800;
+}
+.cv-check-text {
+  color: var(--text);
+  font-size: 13px;
+}
+
+/* ── suspect files ────────────────────────────────────────────── */
+.cv-sus-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.cv-sus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  border-radius: 6px;
+}
+.cv-sus.picked {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+/* Ruled out: dim the bar, not the text, so the file name keeps its contrast. */
+.cv-sus.out .cv-bar {
+  opacity: 0.35;
+}
+.cv-sus.out .cv-name,
+.cv-sus.out .cv-dir {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.cv-sus-main {
+  display: grid;
+  grid-template-columns: 22px minmax(90px, 1.1fr) minmax(80px, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 6px 8px;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: var(--text);
+  cursor: pointer;
+}
+.cv-rank {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  font-size: 11px;
+  font-weight: 750;
+}
+.cv-file {
+  display: flex;
+  align-items: baseline;
+  gap: 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.cv-dir {
+  color: var(--muted);
+  font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  direction: rtl;
+  text-align: left;
+  min-width: 0;
+  flex-shrink: 1;
+}
+.cv-name {
+  font-size: 12.5px;
+  font-weight: 650;
+  flex-shrink: 0;
+}
+.cv-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--surface-3);
+}
+.cv-seg {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+}
+.cv-seg.seg-trace {
+  background: var(--bad-fg);
+}
+.cv-seg.seg-words {
+  background: var(--c-plan);
+}
+.cv-seg.seg-name {
+  background: var(--c-test);
+}
+.cv-seg.seg-recent {
+  background: var(--c-explore);
+}
+.cv-seg.seg-other {
+  background: var(--c-system);
+}
+.cv-delta {
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.cv-rule {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 6px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.cv-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.cv-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cv-legend .cv-seg {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+@media (max-width: 700px) {
+  .cv-sus-main {
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+  }
+  .cv-sus-main .cv-bar {
+    grid-column: 2 / -1;
+    grid-row: 2;
+  }
+  .cv-fix-files li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .cv-fix-files .cv-diffbar {
+    display: none;
+  }
+}
+
+/* ── issue tracker: one row per issue, four stages ─────────────── */
+.cv-tracker .cv-plist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.cv-trow {
+  display: grid;
+  grid-template-columns: minmax(200px, 2.2fr) repeat(4, minmax(90px, 1fr));
+  gap: 0;
+  align-items: center;
+}
+.cv-thead {
+  padding: 0 12px 6px;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cv-thead span:not(:first-child) {
+  text-align: center;
+}
+.cv-pitem {
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.cv-pitem:hover {
+  border-color: var(--border-strong);
+}
+.cv-pitem[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 4px 0 0 var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+}
+.cv-issue {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding-right: 12px;
+}
+.cv-pkind {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.cv-ptitle {
+  font-weight: 650;
+  font-size: 13.5px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* A stage: a dot on a line that joins it to the next, and a short note under it. */
+.cv-stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  background: none;
+  color: var(--text);
+}
+.cv-stage::before {
+  content: '';
+  position: absolute;
+  top: 11px;
+  left: -50%;
+  right: 50%;
+  height: 2px;
+  background: var(--border-strong);
+}
+.cv-issue + .cv-stage::before {
+  display: none;
+}
+.cv-stage.done::before {
+  background: var(--good-fg);
+}
+.cv-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 800;
+}
+.cv-stage.done .cv-dot {
+  border-color: var(--good-fg);
+  background: var(--good-bg);
+  color: var(--good-fg);
+}
+.cv-stage.failed .cv-dot {
+  border-color: var(--bad-fg);
+  background: var(--bad-bg);
+  color: var(--bad-fg);
+}
+.cv-snote {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.3;
+}
+.cv-stage.last .cv-snote {
+  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 4px;
+}
+.cv-stage.last.tone-bad .cv-snote {
+  background: var(--bad-bg);
+  color: var(--bad-fg);
+}
+.cv-stage.last.tone-warn .cv-snote {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+.cv-stage.last.tone-good .cv-snote {
+  background: var(--good-bg);
+  color: var(--good-fg);
+}
+.cv-stage.last.tone-neutral .cv-snote {
+  background: var(--neutral-bg);
+  color: var(--neutral-fg);
+}
+/* The tone-* helpers also tint backgrounds; a stage cell keeps its own. */
+.cv-stage.last {
+  background: none;
+}
+
+/* ── the picked issue ──────────────────────────────────────────── */
+.cv-error {
+  margin: 0 0 10px;
+}
+.cv-error summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--muted);
+}
+.cv-error code {
+  font-size: 12px;
+}
+.cv-msg {
+  margin: 8px 0 4px;
+  overflow-wrap: anywhere;
+}
+.cv-excerpt {
+  max-height: 180px;
+  overflow: auto;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--surface-3);
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .cv-trow {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 8px;
+  }
+  .cv-trow .cv-issue {
+    grid-column: 1 / -1;
+    padding-right: 0;
+  }
+  .cv-thead span:first-child {
+    display: none;
+  }
+  .cv-issue + .cv-stage::before {
+    display: block;
+  }
+  .cv-stage:nth-child(2)::before {
+    display: none;
+  }
+  .cv-snote {
+    font-size: 11px;
+  }
+}
+.cv-fixmark {
+  margin-left: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--info-bg);
+  color: var(--info-fg);
+}
+.cv-when {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.cv-into {
+  color: var(--muted);
+}

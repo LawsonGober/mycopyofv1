@@ -1,0 +1,390 @@
+/* Knowledge. Kinds: instructions use the edit colour, memory the docs task colour. Marks are glyphs with a word in
+   their title and screen-reader text; colour only reinforces them. */
+.k-instructions {
+  --kc: var(--c-edit);
+}
+.k-memory,
+.k-memory-index {
+  --kc: var(--w-docs);
+}
+.kn-gap {
+  margin-top: 12px;
+}
+
+/* ── context at start ─────────────────────────────────────────── */
+.kn-bar {
+  display: flex;
+  gap: 3px;
+  min-height: 46px;
+}
+.kn-seg {
+  flex-basis: 0;
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  text-align: left;
+  padding: 6px 10px;
+  border: 1px solid var(--kc);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--kc) 16%, var(--surface));
+  color: var(--ink);
+  cursor: pointer;
+  overflow: hidden;
+}
+.kn-seg.on {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.kn-seg-name,
+.kn-seg-size {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kn-seg-name {
+  font-size: 12px;
+  font-weight: 600;
+}
+.kn-seg-size {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ── history grid ─────────────────────────────────────────────── */
+.kn-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  /* room for the last columns' angled titles */
+  padding-right: 180px;
+}
+.kn-grid {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+}
+.kn-grid th,
+.kn-grid td {
+  padding: 0;
+  border: 0;
+}
+.kn-file-h,
+.kn-file {
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  z-index: 1;
+  text-align: left;
+  min-width: 220px;
+  max-width: 340px;
+}
+.kn-col {
+  width: 28px;
+  min-width: 28px;
+  text-align: center;
+  vertical-align: bottom;
+  font-weight: 500;
+  color: var(--muted);
+  padding-bottom: 4px;
+}
+.kn-col-btn {
+  display: block;
+  width: 100%;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.kn-col-btn:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.kn-col.cur .kn-col-btn {
+  font-size: 11px;
+}
+.kn-col.kn-pick .kn-col-btn {
+  background: var(--ink);
+  color: var(--surface);
+}
+.kn-col.cur {
+  color: var(--ink);
+  font-weight: 700;
+}
+/* ── day bands and angled session titles ── */
+.kn-day {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--muted);
+  padding: 0 0 2px;
+  white-space: nowrap;
+}
+.kn-day span {
+  display: block;
+  border-left: 1px solid var(--border-strong);
+  padding-left: 5px;
+}
+.kn-grid th.kn-angle {
+  height: 150px;
+  width: 28px;
+  min-width: 28px;
+  max-width: 28px;
+  vertical-align: bottom;
+  position: relative;
+  padding: 0;
+  font-weight: 400;
+  white-space: nowrap;
+}
+/* the label starts at the column's foot and climbs to the right, so neighbours never overlap */
+.kn-angle > div {
+  position: absolute;
+  left: 12px;
+  bottom: 6px;
+  width: 0;
+  height: 0;
+}
+.kn-angle span {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform-origin: 0 100%;
+  transform: rotate(-40deg);
+  display: block;
+  width: max-content;
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  font-weight: 400;
+  text-align: left;
+  color: var(--text);
+}
+/* Claude's summary (Inferred, named in the key) reads in italics; the time trails it, smaller and fainter */
+.kn-angle span.inf {
+  font-style: italic;
+}
+.kn-angle small {
+  font-size: 10px;
+  font-style: normal;
+  color: var(--faint);
+}
+.kn-angle.cur span,
+.kn-angle.kn-pick span {
+  color: var(--ink);
+}
+.kn-angle.kn-pick span {
+  text-decoration: underline;
+}
+.kn-unk {
+  display: block;
+  font-size: 10px;
+  color: var(--faint);
+  font-weight: 700;
+}
+.kn-key .kn-unk {
+  display: inline;
+}
+.kn-cell {
+  height: 28px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  white-space: nowrap;
+}
+.kn-cell.cur,
+.kn-col.cur {
+  background: var(--surface-2);
+}
+.kn-cell.kn-pick {
+  box-shadow: inset 1px 0 0 var(--ink), inset -1px 0 0 var(--ink);
+}
+.kn-grid tr.kn-group-start > * {
+  border-top: 1px solid var(--border-strong);
+}
+.kn-file {
+  border-top: 1px solid var(--border);
+}
+.kn-grid tr.on > th,
+.kn-grid tr.on > td {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+.kn-file-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 28px;
+  padding: 2px 10px 2px 2px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.kn-file-btn:hover .kn-file-name {
+  text-decoration: underline;
+}
+.kn-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.kn-kind {
+  flex: none;
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--kc);
+}
+.kn-m {
+  display: inline-block;
+  min-width: 12px;
+  font: 700 13px/1 var(--font-mono);
+}
+.m-created {
+  color: var(--good-fg);
+}
+.m-changed {
+  color: var(--info-fg);
+}
+.m-deleted {
+  color: var(--bad-fg);
+}
+.m-loaded {
+  color: var(--ink);
+  font-size: 11px;
+}
+.m-read {
+  color: var(--muted);
+  font-size: 11px;
+}
+.kn-key {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ── detail ───────────────────────────────────────────────────── */
+.kn-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-bottom: 6px;
+}
+.kn-detail-head h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.kn-desc {
+  margin: 0 0 8px;
+}
+.kn-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0 0 10px;
+}
+.kn-facts dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+.kn-facts dd {
+  margin: 0;
+}
+.kn-flag {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.kn-missing {
+  font-size: 12px;
+  background: var(--surface-2);
+  border-radius: 4px;
+  padding: 1px 5px;
+  overflow-wrap: anywhere;
+}
+.kn-sub {
+  font-size: 13px;
+  margin: 12px 0 6px;
+}
+.kn-text {
+  margin: 0;
+  max-height: 420px;
+  overflow: auto;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font: 12px/1.5 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ── session card ─────────────────────────────────────────────── */
+.kn-session h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  flex: 1 1 auto;
+}
+.kn-close {
+  margin-left: auto;
+}
+.kn-did {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.kn-did li {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.kn-ask {
+  margin: 10px 0 0;
+}
+.kn-ask figcaption {
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.kn-open {
+  margin: 10px 0 0;
+}
+
+.kn-summarize {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.kn-small {
+  font-size: 12px;
+  margin: 0 0 6px;
+}
+.kn-key-inf {
+  font-style: italic;
+  font-weight: 600;
+  color: var(--text);
+}
+.kn-summary {
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: var(--ink);
+}

@@ -1,0 +1,140 @@
+/* Memory edits. The op is always a word; colour only reinforces it. */
+.me-cols {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+  align-items: start;
+}
+.me-cols > .card + .card {
+  margin-top: 0;
+}
+@media (max-width: 860px) {
+  .me-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.me-group + .me-group {
+  margin-top: 10px;
+}
+.me-group h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin: 0 0 4px;
+}
+.me-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.me-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 8px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: 7px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.me-row:hover {
+  background: var(--surface-2);
+}
+.me-row.on {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+}
+.me-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.me-churn,
+.me-flags {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.me-bar {
+  display: inline-flex;
+  width: 80px;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--surface-3);
+}
+.me-bar .add {
+  background: var(--diff-add-fg);
+}
+.me-bar .del {
+  background: var(--diff-del-fg);
+}
+
+.me-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-bottom: 8px;
+}
+.me-detail-head h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.me-desc {
+  margin: 0 0 8px;
+  color: var(--text);
+}
+.me-index {
+  margin: 0 0 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.me-diff {
+  margin-top: 4px;
+}
+.me-small {
+  font-size: 12px;
+  margin: 4px 0 0;
+}
+.me-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 12px 0 0;
+  align-items: center;
+}
+.me-facts dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+.me-facts dd {
+  margin: 0;
+}
+.me-words {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 10px;
+}
+.me-words figure {
+  margin: 0;
+}
+.me-words figcaption {
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}

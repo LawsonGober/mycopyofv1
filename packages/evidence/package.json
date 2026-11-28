@@ -1,0 +1,9 @@
+{
+  "name": "@atv/evidence",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Pure functions over the canonical model: file versions, chapters, ideas, findings, claims, suspects, cost.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@atv/model": "0.1.0", "@atv/ingest": "0.1.0", "diff": "9.0.0" }
+}

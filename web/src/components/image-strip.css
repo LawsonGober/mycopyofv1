@@ -1,0 +1,68 @@
+/* Thumbnails of the images a step carries, and the full-size dialog. Colours from tokens.css. */
+.img-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.img-thumb {
+  display: block;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface-3);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.img-thumb img {
+  display: block;
+  width: 160px;
+  height: 110px;
+  object-fit: contain;
+}
+.img-thumb:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.img-dialog {
+  max-width: min(96vw, 1400px);
+  max-height: 94vh;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+}
+.img-dialog::backdrop {
+  background: rgb(10 20 20 / 70%);
+}
+.img-dialog figure {
+  margin: 0;
+}
+.img-dialog img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(94vh - 52px);
+  margin: 0 auto;
+  object-fit: contain;
+}
+.img-dialog figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+.img-close {
+  padding: 4px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}

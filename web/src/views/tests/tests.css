@@ -1,0 +1,772 @@
+/* The Tests view. Colours come from tokens.css; every status is a glyph and a word, colour only reinforces it. */
+
+
+/* ── columns ─────────────────────────────────────────────────── */
+.tv-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+  gap: 14px;
+  align-items: start;
+  margin-top: 14px;
+}
+.tv-cols > * {
+  min-width: 0;
+}
+.tv-cols > .card {
+  margin: 0;
+}
+@media (max-width: 1240px) {
+  .tv-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+button.tv-eb {
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+button.tv-eb[aria-pressed='true'] {
+  border-color: currentColor;
+}
+/* ── the picked test ─────────────────────────────────────────── */
+.tv-detail {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--info-fg);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  margin: 8px 0;
+  background: var(--surface-2);
+}
+.tv-detail h3 {
+  margin: 0;
+  font-size: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.tv-d-file {
+  font-weight: 400;
+}
+.tv-d {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 14px;
+  margin: 8px 0 2px;
+  font-size: 13px;
+  align-items: center;
+}
+.tv-d dt {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 12px;
+}
+.tv-d dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.tv-d-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tv-d-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.tv-d-edit:hover {
+  text-decoration: underline;
+}
+.tv-d-more summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 600;
+}
+.tv-d-more[open] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.tv-d-more[open] summary {
+  flex-basis: 100%;
+}
+
+
+.tv-flag {
+  color: var(--bad-fg);
+  font-weight: 600;
+}
+
+.tv-hits {
+  margin-top: 4px;
+}
+
+/* ── summary / detailed ──────────────────────────────────────── */
+.tv-detail-toggle {
+  margin-left: auto;
+}
+.tv-filter {
+  margin: 12px 0 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--info-fg);
+  border-radius: var(--radius);
+  background: var(--info-bg);
+}
+/* ── code under test ─────────────────────────────────────────── */
+.tv-area {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 2px 4px;
+  border-radius: 4px;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+}
+.tv-area .mono {
+  font-weight: 700;
+  color: var(--ink);
+}
+.tv-area[aria-pressed='true'] {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.tv-area-top {
+  line-height: 1.3;
+}
+/* ── risk signals ────────────────────────────────────────────── */
+.tv-area-tag {
+  font-family: var(--font-mono);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 5px;
+}
+.tv-more {
+  margin-top: 8px;
+}
+.tv-foot {
+  margin: 10px 0 0;
+}
+/* in an auto-sized table, "anywhere" wrapping makes the browser size each badge one letter wide: keep them whole */
+/* ── the run timeline ─────────────────────────────────────────── */
+.view-head:has(.view-actions) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tr-card {
+  padding-bottom: 12px;
+}
+.tr-scroll {
+  overflow-x: auto;
+  padding-bottom: 6px;
+  /* screen-reader text is positioned absolutely: keep it inside the scroller */
+  position: relative;
+}
+.tr-strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(168px, 1fr));
+  grid-template-rows: auto auto auto 1fr;
+  column-gap: 0;
+}
+.tr-col {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  min-width: 0;
+  padding: 0 8px;
+  border-left: 1px dashed var(--border);
+  position: relative;
+}
+.tr-col:first-child {
+  border-left: 0;
+}
+/* edits since the run before: sit on the boundary, above the run */
+.tr-edits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  min-height: 24px;
+  padding-bottom: 6px;
+}
+.tr-e {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 20px;
+  min-width: 20px;
+  justify-content: center;
+  padding: 0 4px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1;
+}
+button.tr-e {
+  cursor: pointer;
+}
+.tr-e.e-weak {
+  background: var(--bad-bg);
+  border-color: var(--bad-fg);
+  color: var(--bad-fg);
+}
+.tr-e.e-new {
+  background: var(--good-bg);
+  border-color: var(--good-fg);
+  color: var(--good-fg);
+}
+.tr-e.e-mock {
+  background: var(--warn-bg);
+  border-color: var(--warn-fg);
+  color: var(--warn-fg);
+}
+.tr-e[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+/* the run itself: a dot on the time line */
+.tr-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+span.tr-head {
+  cursor: default;
+}
+.tr-head::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: 50%;
+  border-top: 2px solid var(--border-strong);
+  z-index: 0;
+}
+.tr-dot {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  background: var(--surface);
+}
+.tr-r-pass .tr-dot {
+  color: var(--good-fg);
+  background: var(--good-bg);
+}
+.tr-r-fail .tr-dot {
+  color: var(--bad-fg);
+  background: var(--bad-bg);
+}
+.tr-r-unknown .tr-dot,
+.tr-unchecked .tr-dot {
+  color: var(--muted);
+  border-style: dashed;
+}
+.tr-n {
+  position: relative;
+  z-index: 1;
+  background: var(--surface);
+  padding: 0 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.tr-fewer {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  border-radius: 4px;
+  padding: 1px 3px;
+}
+.tr-head:hover .tr-dot,
+.tr-head:focus-visible .tr-dot {
+  box-shadow: 0 0 0 3px var(--focus);
+}
+/* the run's results, on one scale for every run so a shrinking suite shows */
+.tr-bar {
+  display: flex;
+  height: 8px;
+  margin: 4px 0 8px;
+  border-radius: 4px;
+  background: var(--neutral-bg);
+  overflow: hidden;
+}
+.tr-bar i {
+  display: block;
+  height: 100%;
+}
+.tr-pass {
+  background: var(--good-fg);
+}
+i.tr-fail {
+  background: var(--bad-fg);
+}
+i.tr-skip {
+  background: var(--warn-fg);
+}
+.tr-bar-none {
+  background: none;
+}
+/* the tests that moved */
+.tr-marks > li {
+  max-width: 100%;
+  min-width: 0;
+}
+.tr-marks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+.tr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 2px 7px 2px 3px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.tr-glyph {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  color: #fff;
+}
+.tr-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.tr-chip.t-bad {
+  background: var(--bad-bg);
+  border-color: var(--bad-fg);
+}
+.t-bad .tr-glyph {
+  background: var(--bad-fg);
+}
+.tr-chip.t-bad-soft {
+  border-style: dashed;
+  border-color: var(--bad-fg);
+}
+.t-bad-soft .tr-glyph {
+  color: var(--bad-fg);
+  border: 1.5px solid var(--bad-fg);
+}
+.tr-chip.t-good {
+  background: var(--good-bg);
+  border-color: var(--good-fg);
+}
+.t-good .tr-glyph {
+  background: var(--good-fg);
+}
+.t-new .tr-glyph {
+  background: var(--accent);
+}
+.tr-chip.t-new {
+  border-color: var(--accent);
+}
+.t-warn .tr-glyph {
+  background: var(--warn-fg);
+}
+.tr-chip.t-warn {
+  background: var(--warn-bg);
+  border-color: var(--warn-fg);
+}
+.t-gone .tr-glyph {
+  color: var(--muted);
+  border: 1.5px solid var(--muted);
+}
+.tr-chip.t-gone {
+  border-style: dashed;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.tr-chip.t-quiet {
+  color: var(--muted);
+}
+.t-quiet .tr-glyph {
+  color: var(--good-fg);
+}
+.tr-warn {
+  color: var(--bad-fg);
+  flex: none;
+}
+.tr-chip.picked {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  font-weight: 700;
+}
+.tr-chip.lit {
+  box-shadow: 0 0 0 3px var(--warn-bg);
+}
+.tr-more,
+.tr-quiet {
+  color: var(--muted);
+  font-size: 12px;
+  padding-left: 4px;
+}
+/* the key */
+.tr-key {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: var(--muted);
+}
+.tr-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.tr-sw {
+  padding: 2px;
+  cursor: default;
+}
+.tr-sw-bar {
+  width: 44px;
+  margin: 0;
+}
+
+/* ── files map ─────────────────────────────────────────────────── */
+.fm-card .mg-head {
+  flex-wrap: wrap;
+}
+.fm-card .tv-filter {
+  margin: 0 0 0 auto;
+}
+.fm-wrap {
+  position: relative;
+  overflow-x: auto;
+  padding: 4px 2px 8px;
+}
+.fm-edges {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.fm-edge {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.3;
+}
+.fm-edge.off {
+  opacity: 0.25;
+}
+.fm-edge.on {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+.fm-arrowhead {
+  fill: var(--border-strong);
+}
+.fm-cols {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(168px, 1fr));
+  column-gap: 40px;
+  align-items: start;
+}
+.fm-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.fm-colh {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.fm-node {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px 7px 10px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fm-node:hover {
+  border-color: var(--border-strong);
+}
+.fm-node.picked {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.fm-node.dim {
+  border-color: var(--border);
+}
+.fm-node.dim .mono {
+  color: var(--muted);
+  font-weight: 500;
+}
+.fm-node.dim .fm-marks {
+  opacity: 0.45;
+}
+.fm-name {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.fm-name .mono {
+  font-size: 12.5px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fm-dir {
+  font-size: 11px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fm-marks {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+/* what the session did to the file: the left edge, named in the key */
+.ch-added {
+  border-left-color: var(--info-fg);
+}
+.ch-modified {
+  border-left-color: var(--warn-fg);
+}
+.ch-deleted {
+  border-left-color: var(--bad-fg);
+}
+.ch-deleted .mono {
+  text-decoration: line-through;
+}
+.ch-read,
+.ch-unseen {
+  border-left-color: var(--border);
+}
+.fm-node.ch-read .mono,
+.fm-node.ch-unseen .mono {
+  color: var(--muted);
+  font-weight: 500;
+}
+.fm-node.ch-unseen {
+  border-style: dashed;
+}
+.fm-st {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  color: #fff;
+}
+.fm-st.good {
+  background: var(--good-fg);
+}
+.fm-st.bad {
+  background: var(--bad-fg);
+}
+.fm-st.warn {
+  background: var(--warn-fg);
+}
+.fm-st.none {
+  color: var(--muted);
+  border: 1.5px dashed var(--muted);
+}
+.fm-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--neutral-bg);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.fm-weak {
+  color: var(--bad-fg);
+}
+.fm-mock {
+  color: var(--warn-fg);
+}
+.fm-late {
+  color: var(--warn-fg);
+}
+/* under a picked file */
+.fm-sub {
+  position: relative;
+  z-index: 1;
+  margin: 4px 0 2px 10px;
+  padding: 8px;
+  border-left: 2px solid var(--accent);
+  background: var(--surface-2, var(--neutral-bg));
+  border-radius: 0 6px 6px 0;
+  display: grid;
+  gap: 6px;
+}
+.fm-sub-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.fm-sub-k {
+  color: var(--muted);
+  flex: none;
+  margin-right: 2px;
+}
+.fm-sub .tr-chip {
+  max-width: 100%;
+}
+.fm-more {
+  margin-top: 6px;
+}
+.fm-sw {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-radius: 3px;
+  background: var(--surface);
+}
+
+.fm-sw.ch-added {
+  border-left-color: var(--info-fg);
+}
+.fm-sw.ch-modified {
+  border-left-color: var(--warn-fg);
+}
+.fm-sw.ch-deleted {
+  border-left-color: var(--bad-fg);
+}
+.fm-sw.ch-read {
+  border-left-color: var(--border-strong);
+}
+
+/* ── a test edit, opened in place ─────────────────────────────── */
+.tv-edit {
+  margin: 8px 0 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface);
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.tv-edit-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.tv-edit-head .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tv-edit .diff {
+  overflow-x: auto;
+}
+.tv-edit-all summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.tv-edit .tv-d {
+  margin: 0;
+}
+.tv-n {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 700;
+  font-size: 12.5px;
+}
+.tv-n.good {
+  color: var(--good-fg);
+}
+.tv-n.bad {
+  color: var(--bad-fg);
+}
+.tv-n.warn {
+  color: var(--warn-fg);
+}

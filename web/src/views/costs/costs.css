@@ -1,0 +1,1044 @@
+/* The Costs view. Colours come from tokens.css; every outcome is named in words beside its colour. */
+
+/* spend outcomes: the idea outcome tones, plus neutral hues for work that changed no code */
+:root {
+  --sp-verified: var(--good-fg);
+  --sp-unverified: color-mix(in srgb, var(--neutral-fg) 60%, var(--surface));
+  --sp-failed: var(--bad-fg);
+  --sp-reverted: var(--warn-fg);
+  --sp-no-code: color-mix(in srgb, var(--c-explore) 55%, var(--surface));
+  --sp-unplaced: var(--border-strong);
+}
+.sp-verified {
+  --sp: var(--sp-verified);
+}
+.sp-unverified {
+  --sp: var(--sp-unverified);
+}
+.sp-failed {
+  --sp: var(--sp-failed);
+}
+.sp-reverted {
+  --sp: var(--sp-reverted);
+}
+.sp-no-code {
+  --sp: var(--sp-no-code);
+}
+.sp-unplaced {
+  --sp: var(--sp-unplaced);
+}
+/* effort buckets and token kinds: the category hues */
+.ef-new {
+  --sp: var(--c-run);
+}
+.ef-fixing {
+  --sp: var(--c-edit);
+}
+.ef-questions {
+  --sp: var(--c-explore);
+}
+.ef-abandoned {
+  --sp: var(--c-message);
+}
+.tk-fresh {
+  --sp: var(--c-explore);
+}
+.tk-cacheWrite {
+  --sp: var(--c-plan);
+}
+.tk-cacheRead {
+  --sp: var(--c-run);
+}
+.tk-output {
+  --sp: var(--c-test);
+}
+
+/* artifact kinds (#81): what the agent wrote in warm hues, what came in in cool ones, the harness in grey */
+.ar-said {
+  --sp: var(--c-message);
+}
+.ar-calls {
+  --sp: var(--c-plan);
+}
+.ar-code {
+  --sp: var(--c-edit);
+}
+.ar-reasoning {
+  --sp: color-mix(in srgb, var(--c-thinking) 55%, var(--surface));
+}
+.ar-prompts {
+  --sp: var(--c-prompt);
+}
+.ar-reads {
+  --sp: var(--c-explore);
+}
+.ar-output {
+  --sp: var(--c-run);
+}
+.ar-search {
+  --sp: color-mix(in srgb, var(--c-explore) 55%, var(--surface));
+}
+.ar-images {
+  --sp: var(--c-delegate);
+}
+.ar-subagents {
+  --sp: color-mix(in srgb, var(--c-delegate) 60%, var(--c-prompt));
+}
+.ar-tools {
+  --sp: var(--c-test);
+}
+.ar-context {
+  --sp: var(--c-system);
+}
+.ar-unplaced {
+  --sp: var(--border-strong);
+}
+
+/* ── layout ──────────────────────────────────────────────────── */
+.co-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+  gap: 14px;
+  align-items: start;
+  margin-top: 14px;
+}
+.co-main,
+.co-side {
+  display: grid;
+  /* an explicit track: the implicit auto one grows to fit nowrap titles and table headers */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+.co-main > .card,
+.co-side > .card {
+  margin: 0;
+}
+@media (max-width: 1100px) {
+  .co-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── bars ────────────────────────────────────────────────────── */
+.co-outcomes {
+  margin-top: 10px;
+}
+.co-bar {
+  display: flex;
+  height: 14px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--surface-3);
+  gap: 1px;
+}
+.co-bar.sm {
+  height: 10px;
+  margin-bottom: 8px;
+}
+.co-seg {
+  background: var(--sp);
+  min-width: 2px;
+}
+.co-legend {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.co-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.co-sw {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--sp);
+  flex: none;
+}
+.co-unknowns {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.co-unknowns summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 600;
+}
+.co-unknowns ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 3px;
+}
+
+/* ── where the money went ────────────────────────────────────── */
+.co-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.co-row {
+  border: 1px solid var(--border);
+  border-left: 6px solid var(--sp, var(--border));
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.co-row.open {
+  border-color: var(--accent);
+  border-left-color: var(--sp, var(--accent));
+}
+.co-row-btn {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  padding: 8px 10px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  border-radius: var(--radius);
+}
+.co-row-btn:hover {
+  background: var(--surface-2);
+}
+.co-rank {
+  font-weight: 700;
+  color: var(--muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.co-row-main {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.co-row-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.co-kind {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.co-title {
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.co-track {
+  display: flex;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.co-track {
+  --bar: var(--neutral-fg);
+}
+.co-own {
+  background: var(--bar);
+}
+.co-shared {
+  /* the same colour, lighter: spent just the same, on looking around the change rather than making it */
+  background: color-mix(in srgb, var(--bar) 35%, var(--surface));
+  /* outlined, so the light part never reads as the empty track */
+  box-shadow: inset 0 0 0 1.5px var(--bar);
+}
+.co-spend-key {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--muted);
+}
+.co-spend-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.co-key {
+  width: 18px;
+  height: 8px;
+  border-radius: 2px;
+}
+.co-key-own {
+  background: var(--neutral-fg);
+}
+.co-key-shared {
+  background: color-mix(in srgb, var(--neutral-fg) 35%, var(--surface));
+  box-shadow: inset 0 0 0 1.5px var(--neutral-fg);
+}
+.co-val {
+  display: grid;
+  justify-items: end;
+  font-variant-numeric: tabular-nums;
+  min-width: 64px;
+}
+.co-val strong {
+  color: var(--ink);
+}
+.co-detail {
+  padding: 4px 12px 12px 42px;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.co-detail p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.co-req {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.co-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 2px 0 0;
+}
+.co-split dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+.co-split dd {
+  margin: 0;
+}
+.co-h3 {
+  font-size: 13px;
+  margin: 4px 0 0;
+}
+.co-top {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.co-top li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.co-top-v {
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+  min-width: 58px;
+  text-align: right;
+  flex: none;
+}
+.co-more,
+.co-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  cursor: pointer;
+}
+.co-more {
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+/* ── chart ───────────────────────────────────────────────────── */
+.co-chart {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+.co-chart svg {
+  display: block;
+}
+.co-grid {
+  stroke: var(--border);
+}
+.co-tick {
+  fill: var(--muted);
+  font-size: 11px;
+}
+.co-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.co-chart rect[class^='sp-'] {
+  fill: var(--sp);
+}
+.co-chart rect.co-dim {
+  opacity: 0.18;
+}
+.co-cross {
+  stroke: var(--muted);
+  stroke-dasharray: 3 3;
+}
+.co-dot {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.co-tip {
+  position: absolute;
+  top: 6px;
+  display: grid;
+  gap: 2px;
+  max-width: 220px;
+  padding: 6px 8px;
+  font-size: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+.co-calls {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.co-calls summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 600;
+}
+.co-calls-scroll {
+  max-height: 420px;
+  overflow: auto;
+  margin-top: 6px;
+}
+
+/* ── side panels ─────────────────────────────────────────────── */
+.co-table th[scope='row'] {
+  font-weight: 500;
+  color: var(--text);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.co-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.co-table td.num,
+.co-table th + th {
+  text-align: right;
+}
+.co-table th:first-child {
+  text-align: left;
+}
+.co-note {
+  margin: 8px 0 0;
+}
+.co-comp {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 10px;
+  align-items: start;
+}
+.co-vs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0 0 8px;
+}
+.co-vs dt {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.co-vs dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.co-vs dd .certainty {
+  vertical-align: middle;
+}
+.co-meter-row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  margin-top: 6px;
+}
+.co-meter {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.co-meter span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.co-models {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+.co-models li {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+/* grid lists get an explicit track, so long step chips and titles ellipsize instead of widening the page */
+.co-rows,
+.co-detail,
+.co-top,
+.co-models,
+.co-unknowns ul {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 520px) {
+  .co-detail {
+    padding-left: 12px;
+  }
+  .co-row-btn {
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+}
+
+/* ── what each kind of artifact cost ─────────────────────────── */
+.co-art .co-bar {
+  margin: 4px 0 10px;
+}
+.co-art-table td.num,
+.co-art-table th:not(:first-child) {
+  text-align: right;
+}
+.co-art-table th[scope='row'] {
+  color: var(--text);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.co-art-top li {
+  flex-wrap: wrap;
+}
+.co-art-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  min-width: 150px;
+}
+.co-art-what {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+/* ── money savers: one row each, a bar of its share of the session's cost ── */
+.co-sv-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.co-sv-item {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.co-sv-item.open {
+  border-color: var(--border-strong);
+}
+.co-sv-head {
+  width: 100%;
+  display: grid;
+  /* a fixed last column, so every bar ends at the same place */
+  grid-template-columns: 16px minmax(0, 1fr) 9.5em;
+  grid-template-areas:
+    'chev kind amt'
+    '. bar pct';
+  align-items: center;
+  gap: 6px 10px;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.co-sv-head > svg {
+  grid-area: chev;
+}
+.co-sv-kind {
+  grid-area: kind;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.co-sv-amt {
+  grid-area: amt;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.co-sv-bar {
+  grid-area: bar;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.co-sv-bar i {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: var(--warn-fg);
+}
+.co-sv-pct {
+  grid-area: pct;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.co-sv-body {
+  padding: 0 12px 12px 38px;
+  display: grid;
+  gap: 6px;
+}
+.co-sv-body p {
+  margin: 0;
+}
+.co-sv-title {
+  font-weight: 600;
+}
+.co-sv-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.co-sv-none {
+  margin: 8px 0 0;
+}
+
+/* ── cost by kind of work (ByKind.tsx) ── */
+.ck-lead {
+  margin: 0 0 8px;
+}
+.ck-rows {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(110px, auto) minmax(40px, 1fr) auto auto;
+  gap: 6px 10px;
+  align-items: center;
+  font-size: 13px;
+}
+.ck-rows li {
+  display: contents;
+}
+.ck-bar {
+  height: 10px;
+  border-radius: 3px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.ck-bar i {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+}
+.ck-v {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  text-align: right;
+}
+.ck-share {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  font-size: 12px;
+}
+
+/* cost to fix each issue: one bar per issue, costliest first */
+.co-bugs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  /* one column set for every row, so the bars line up whatever the status word's width */
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  row-gap: 0;
+}
+.co-bugs > li {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+}
+.co-bugs > li + li {
+  border-top: 1px solid var(--border);
+}
+.co-bug {
+  width: 100%;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  grid-template-areas:
+    't t t'
+    's b n';
+  align-items: center;
+  gap: 4px 8px;
+  padding: 10px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.co-bug:hover,
+.co-bug:focus-visible {
+  background: var(--surface-2);
+}
+.co-bug .badge {
+  grid-area: s;
+  /* every status label the same width (the column's, set by the longest word), its word centred */
+  justify-self: stretch;
+  text-align: center;
+  justify-content: center;
+}
+.co-bug-t {
+  grid-area: t;
+  min-width: 0;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.co-bug-bar {
+  grid-area: b;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.co-bug-bar i {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: var(--accent);
+}
+.co-bug-n {
+  grid-area: n;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  text-align: right;
+  min-width: 4.5em;
+}
+
+/* the total, and what it bought */
+.co-sum {
+  display: grid;
+  gap: 8px;
+}
+.co-total {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.co-total strong {
+  font-family: var(--font-head);
+  font-size: 26px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* where the effort went: one bar per kind of work, on the session's scale */
+.co-eff {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+}
+.co-eff-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-areas:
+    'label n'
+    'bar meta';
+  align-items: center;
+  row-gap: 4px;
+  padding: 6px;
+}
+.co-eff-label {
+  grid-area: label;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.co-eff-n {
+  grid-area: n;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.co-eff-bar {
+  grid-area: bar;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.co-eff-bar i {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: var(--sp);
+}
+.co-eff-meta {
+  grid-area: meta;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* prices used: one row per model, its four prices as tiles (per million tokens) */
+.co-models .co-model {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 10px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.co-models .co-model:first-child {
+  border-top: 0;
+}
+.co-model-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 0;
+}
+.co-model-n {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.co-model-bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.co-model-bar i {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: var(--accent);
+}
+.co-rates {
+  grid-column: 1 / -1;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.co-rates > div {
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  min-width: 0;
+}
+.co-rates dt {
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.co-rates dd {
+  margin: 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.co-model-use {
+  grid-column: 1 / -1;
+}
+
+/* what each kind of artifact cost: one row per kind, its bar split written / came in / read again in three shades */
+.co-ak-written {
+  background: var(--neutral-fg);
+}
+.co-ak-came {
+  background: color-mix(in srgb, var(--neutral-fg) 60%, var(--surface));
+}
+.co-ak-again {
+  background: color-mix(in srgb, var(--neutral-fg) 25%, var(--surface));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--neutral-fg) 60%, var(--surface));
+}
+.co-ak {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 2px;
+}
+.co-ak-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-areas:
+    'name n'
+    'bar bar'
+    'parts parts';
+  align-items: center;
+  gap: 4px 12px;
+  padding: 6px 4px;
+  border-top: 1px solid var(--border);
+}
+.co-ak-row:first-child {
+  border-top: 0;
+}
+.co-ak-name {
+  grid-area: name;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 0;
+}
+.co-ak-n {
+  grid-area: n;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.co-ak-bar {
+  grid-area: bar;
+  display: flex;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.co-ak-bar i {
+  display: block;
+  height: 100%;
+}
+.co-ak-parts {
+  grid-area: parts;
+  display: grid;
+  /* three narrow columns from the left, shared with the key above the list */
+  grid-template-columns: repeat(3, 7.5em);
+  gap: 8px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.co-ak-parts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.co-ak-parts .co-key {
+  width: 12px;
+  height: 6px;
+}
+.co-ak-key {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0 4px;
+}
+.co-ak-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.co-ak-top {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px 10px;
+  align-items: center;
+}
+.co-ak-top li {
+  display: contents;
+}
+.co-ak-top-n {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.co-ak-top-what {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.co-ak-top-what .step-chip {
+  min-width: 0;
+}
+.co-ak-top-meta {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* where the money went: its rows scroll within the card */
+.co-rows-scroll {
+  max-height: min(70vh, 720px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+}
+.co-rows-scroll:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}

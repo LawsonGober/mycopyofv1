@@ -1,0 +1,798 @@
+/* The Merge view: ideas, treemap, review queue and claim receipts. Shared panels are in views/shared/panels.css.
+   Colours come from tokens.css; status is always a word, colour and dash patterns only reinforce it. */
+
+.mg-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+
+
+/* ── review first: the risks are the main column; the map and the work by task sit beside them ── */
+.mg-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin-top: 14px;
+}
+.mg-cols > *,
+.mg-main > *,
+.mg-side > * {
+  min-width: 0;
+}
+.mg-main,
+.mg-side {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.mg-main > .card,
+.mg-side > .card {
+  margin: 0;
+}
+/* the map stays in view while the risks scroll past, so picking a risk lights files you can see */
+.mg-side {
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+}
+.mg-ideas {
+  margin: 0;
+}
+.mi-grid {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+  align-items: stretch;
+}
+.mi-grid > li,
+.mi-grid .mi-item {
+  height: 100%;
+}
+.mi-grid .mi-item {
+  align-content: start;
+}
+.mi-tally {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.swe-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px 1px 6px;
+  border-radius: 999px;
+  border-left: 4px solid var(--kind, var(--info-fg));
+  background: color-mix(in srgb, var(--kind, var(--info-fg)) 14%, var(--surface));
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mi-churn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.mi-churn-bar {
+  flex: 1;
+  display: flex;
+  gap: 1px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.mi-churn-bar i {
+  display: block;
+  min-width: 2px;
+}
+.mi-churn-bar .a {
+  background: var(--diff-add-fg);
+}
+.mi-churn-bar .r {
+  background: var(--diff-del-fg);
+}
+.mi-churn-n {
+  font-family: var(--font-mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+@media (max-width: 1100px) {
+  .mg-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mg-side {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    order: -1; /* stacked: the map full width first, then the risks it colours */
+  }
+}
+@media (max-width: 860px) {
+  .mg-check {
+    margin-left: 0;
+  }
+}
+.mg-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 6px 0 2px;
+}
+
+/* ── ideas ───────────────────────────────────────────────────── */
+.mi-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.mi-item {
+  width: 100%;
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.mi-item:hover {
+  border-color: var(--border-strong);
+}
+.mi-item[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+  background: var(--surface-2);
+}
+.mi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.mi-n {
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.mi-title {
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.mi-risk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+/* ── treemap ─────────────────────────────────────────────────── */
+.tm-box {
+  width: 100%;
+  min-height: 200px;
+}
+.tm {
+  display: block;
+  font-family: var(--font-body);
+}
+.tm-dir {
+  fill: none;
+  stroke: var(--border-strong);
+}
+.tm-dir-name {
+  fill: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.tm-file {
+  cursor: pointer;
+  outline: none;
+}
+.tm-file .tm-fill {
+  stroke: var(--surface);
+  stroke-width: 1;
+}
+.tm-hatch {
+  fill: url(#tm-hatch);
+  pointer-events: none;
+}
+.tm-hatch-line {
+  stroke: var(--bad-fg);
+  stroke-width: 1.2;
+  opacity: 0.45;
+}
+.tm-outline {
+  fill: none;
+  pointer-events: none;
+  stroke-width: 2;
+}
+.out-none {
+  stroke: transparent;
+}
+.out-verified {
+  stroke: var(--good-fg);
+}
+.out-failed {
+  stroke: var(--bad-fg);
+  stroke-width: 3;
+}
+.out-reverted {
+  stroke: var(--warn-fg);
+  stroke-dasharray: 6 3;
+}
+.out-unverified {
+  stroke: var(--neutral-fg);
+  stroke-dasharray: 2 2.5;
+}
+.out-exploration {
+  stroke: var(--border-strong);
+}
+.tm-name {
+  fill: var(--ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.tm-delta {
+  fill: var(--muted);
+  font-size: 10.5px;
+  pointer-events: none;
+}
+.tm-file.dim,
+.tm-labels .dim {
+  opacity: 0.28;
+}
+.tm-labels {
+  pointer-events: none;
+}
+.tm-file:hover .tm-fill,
+.tm-file.lit .tm-fill {
+  filter: saturate(1.5);
+}
+.tm-file:focus-visible .tm-outline,
+.tm-file.current .tm-outline {
+  stroke: var(--focus);
+  stroke-width: 3.5;
+  stroke-dasharray: none;
+}
+.mg-hover {
+  min-height: 1.6em;
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* ── queue ───────────────────────────────────────────────────── */
+.mg-filter {
+  margin: 0 0 8px;
+}
+.mq-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.mq-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.mq-item.open {
+  border-color: var(--border-strong);
+}
+.mq-head {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18px;
+  gap: 10px;
+  align-items: start;
+  text-align: left;
+  padding: 11px 12px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.mq-rank {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--muted);
+}
+.mq-body {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.mq-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+}
+.mq-weight {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.mq-title {
+  font-weight: 700;
+  color: var(--ink);
+}
+.mq-text {
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.mq-item.reviewed .mq-title {
+  text-decoration: none;
+}
+.mq-more {
+  padding: 0 10px 10px;
+  border-top: 1px solid var(--border);
+}
+.mq-more > p {
+  margin: 8px 0 6px;
+}
+.mq-reviewed {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin-top: 10px;
+  font-size: 13px;
+}
+.mq-fold {
+  margin-top: 8px;
+}
+
+/* ── claim receipts ──────────────────────────────────────────── */
+
+
+/* ── severity ────────────────────────────────────────────────── */
+/* Four levels, each a word first. Colour runs from a solid red (Critical) to a quiet grey (Low), and the badge
+   shape changes too (filled, outlined, tinted, plain), so the order reads without colour. */
+:root {
+  --sev-critical: var(--bad-fg);
+  --sev-high: color-mix(in srgb, var(--bad-fg) 80%, var(--c-edit));
+  --sev-medium: var(--warn-fg);
+  --sev-low: var(--neutral-fg);
+  --tm-critical: color-mix(in srgb, var(--bad-fg) 55%, var(--surface));
+  --tm-high: color-mix(in srgb, var(--c-edit) 45%, var(--surface));
+  --tm-medium: color-mix(in srgb, var(--c-plan) 32%, var(--surface));
+  --tm-low: color-mix(in srgb, var(--info-fg) 16%, var(--surface));
+  --tm-none: var(--surface-2);
+}
+.sev-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border: 1.5px solid currentColor;
+}
+.sev-badge.big {
+  font-size: 13px;
+  padding: 2px 9px;
+}
+.sev-badge.sev-critical {
+  background: var(--sev-critical);
+  border-color: var(--sev-critical);
+  color: var(--surface);
+}
+.sev-badge.sev-high {
+  color: var(--sev-high);
+  background: var(--bad-bg);
+}
+.sev-badge.sev-medium {
+  color: var(--sev-medium);
+  background: var(--warn-bg);
+  border-style: dashed;
+}
+.sev-badge.sev-low {
+  color: var(--sev-low);
+  background: transparent;
+  border-color: var(--border-strong);
+  font-weight: 700;
+}
+
+/* review groups */
+.mq-intro {
+  margin: 2px 0 10px;
+}
+.mq-group {
+  margin-top: 16px;
+  padding-left: 10px;
+  border-left: 4px solid var(--sev);
+}
+.mq-group.sev-critical { --sev: var(--sev-critical); }
+.mq-group.sev-high { --sev: var(--sev-high); }
+.mq-group.sev-medium { --sev: var(--sev-medium); }
+.mq-group.sev-low { --sev: var(--sev-low); }
+.mq-group-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+.mq-group-help {
+  font-weight: 600;
+  color: var(--text);
+}
+.mq-item .mq-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.mq-reach {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.mq-todo {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+}
+.mq-todo-k {
+  font-weight: 700;
+  color: var(--ink);
+}
+.mq-why {
+  margin: 10px 0 6px;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.mq-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 0 0;
+}
+.mw-file {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  margin-right: 8px;
+}
+.mw-dir {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.mq-summary {
+  overflow-wrap: anywhere;
+}
+.mq-where h4 {
+  margin: 10px 0 6px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 11.5px;
+}
+.mq-where ul {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.mw-row {
+  padding: 7px 8px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.mw-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mw-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.mw-quote {
+  font-style: italic;
+  color: var(--quote-fg);
+}
+.mw-delta {
+  white-space: nowrap;
+  display: inline-flex;
+  gap: 6px;
+}
+.mw-why {
+  margin: 3px 0 0;
+  color: var(--text);
+}
+.mw-row .chip-row {
+  margin-top: 5px;
+}
+.mq-card {
+  margin-top: 10px;
+}
+.mq-card > summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--accent);
+  padding: 4px 0;
+}
+
+/* treemap and legend fills by severity */
+.tm-sev-critical { fill: var(--tm-critical); background: var(--tm-critical); }
+.tm-sev-high { fill: var(--tm-high); background: var(--tm-high); }
+.tm-sev-medium { fill: var(--tm-medium); background: var(--tm-medium); }
+.tm-sev-low { fill: var(--tm-low); background: var(--tm-low); }
+.tm-sev-none { fill: var(--tm-none); background: var(--tm-none); }
+.tm-fill.tm-sev-none { stroke: var(--border-strong); }
+.sw.tm-sev-none { outline: 1px solid var(--border-strong); outline-offset: -1px; }
+
+/* work by SWE task */
+.mi-group {
+  margin-top: 10px;
+}
+.mi-group-h {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+.mi-req,
+.mi-why {
+  overflow-wrap: anywhere;
+}
+.mi-top {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.mi-top .mi-n {
+  margin-right: auto;
+}
+
+/* plain-language panels: what the agent worked on, and whether its summary held up */
+.mc-lead {
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 4px 0 6px;
+}
+.mi-line {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.mi-grid .mi-item {
+  gap: 6px;
+}
+.tone-text-good { color: var(--good-fg); font-weight: 600; }
+.tone-text-bad { color: var(--bad-fg); font-weight: 600; }
+.tone-text-warn { color: var(--warn-fg); font-weight: 600; }
+.tone-text-neutral { color: var(--neutral-fg); font-weight: 600; }
+
+/* one kind of risk raised by several requests: its instances, one per request, inside the dropdown */
+.mq-instances {
+  padding: 0 10px 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.mq-instances .mq-title {
+  font-size: 14px;
+}
+.mq-asked {
+  font-weight: 450;
+  color: var(--text);
+}
+
+/* the agent's work, grouped under the request it answered */
+.mi-requests {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.mi-ask {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+  color: var(--text);
+}
+.mi-claims {
+  margin: 0 0 6px;
+  color: var(--muted);
+}
+.mi-claims summary {
+  cursor: pointer;
+}
+.mi-claims ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  color: var(--text);
+}
+
+/* the worst risk of a piece of work, as its severity, beside its kind */
+.mi-top .mi-risk {
+  margin-left: auto;
+}
+
+/* a request in "What the agent worked on": folded to its words and its risks by severity */
+.mi-ask {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  padding: 8px 10px;
+  margin: 0 0 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.mi-ask:hover {
+  border-color: var(--border-strong);
+}
+.mi-ask > svg {
+  margin-top: 2px;
+}
+.mi-sev {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.mi-sev-n {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mi-requests {
+  gap: 8px;
+}
+
+/* an opened request's risks, most severe first; each opens in the review list */
+.mi-risks {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.mi-risk-row {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.mi-risk-row:hover {
+  border-color: var(--border-strong);
+}
+
+/* the file under the pointer, below the map */
+.mg-hover {
+  min-height: 4.6em;
+  display: grid;
+  gap: 2px;
+  align-content: start;
+}
+.mh-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.mh-name {
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.mh-dir {
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+.mh-facts {
+  color: var(--text);
+}
+
+/* a count of risks in a box coloured by its severity (the same colours as the severity badges), with a key */
+.sev-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.9em;
+  height: 1.7em;
+  padding: 0 5px;
+  border: 1.5px solid currentColor;
+  border-radius: 5px;
+  font-size: 12.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.sev-count.sev-critical {
+  background: var(--sev-critical);
+  border-color: var(--sev-critical);
+  color: var(--surface);
+}
+.sev-count.sev-high {
+  color: var(--sev-high);
+  background: var(--bad-bg);
+}
+.sev-count.sev-medium {
+  color: var(--sev-medium);
+  background: var(--warn-bg);
+  border-style: dashed;
+}
+.sev-count.sev-low {
+  color: var(--sev-low);
+  border-color: var(--border-strong);
+}
+.sev-key {
+  list-style: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--muted);
+}
+.sev-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.sev-key .sev-count {
+  min-width: 1.2em;
+  height: 1em;
+  padding: 0;
+}

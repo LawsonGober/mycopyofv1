@@ -1,0 +1,9 @@
+{
+  "name": "@atv/ingest",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Vendor log adapters (claude-code, codex) to the canonical model. Skip-and-count, redaction, format detection.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@atv/model": "0.1.0" }
+}

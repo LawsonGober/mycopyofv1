@@ -1,0 +1,64 @@
+/* Shared bits the timeline and other pages use (the chain itself is in chain.css): segmented controls, link buttons and folds. Colours
+   come from tokens.css; status is always a word or glyph, colour only reinforces it. */
+
+.small {
+  font-size: 12.5px;
+}
+.linkish {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.linkish:hover {
+  text-decoration-color: currentColor;
+}
+.btn.small {
+  padding: 4px 8px;
+  font-size: 12.5px;
+}
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.seg button {
+  border: 0;
+  background: var(--surface);
+  padding: 5px 12px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.seg button + button {
+  border-left: 1px solid var(--border-strong);
+}
+.seg button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--surface);
+}
+.ol-n {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  opacity: 0.7;
+}
+.log-notes > summary {
+  cursor: pointer;
+  font-family: var(--font-head);
+  font-weight: 700;
+  color: var(--ink);
+}
+.log-notes[open] > summary {
+  margin-bottom: 10px;
+}
+.log-notes-sub {
+  font-family: var(--font-body);
+  font-weight: 450;
+  margin-left: 6px;
+}

@@ -1,0 +1,303 @@
+/* The session overview and task pages (tasks/), and the parts they share in components/: view cards,
+   request list and action mix. */
+.tp-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tp-head h1 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.tp-cost {
+  margin-left: auto;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--ink);
+}
+.tp-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  margin: 22px 0 10px;
+}
+.tp-views {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+.tp-views > .card + .card {
+  margin-top: 0;
+}
+.tp-empty {
+  margin: 8px 0 0;
+}
+.tp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 22px;
+  align-items: start;
+}
+.tp-grid > .card + .card {
+  margin-top: 0;
+}
+@media (max-width: 860px) {
+  .tp-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* overview task cards */
+.ov-tasks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+.ov-tasks .card + .card {
+  margin-top: 0;
+}
+.ov-task,
+.view-card {
+  width: 100%;
+  height: 100%;
+  text-align: left;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.ov-task:hover,
+.view-card:hover {
+  border-color: var(--border-strong);
+}
+.ov-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--ink);
+}
+.ov-facts {
+  display: flex;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.ov-facts strong {
+  font-family: var(--font-head);
+  font-size: 22px;
+  color: var(--ink);
+}
+.ov-views {
+  color: var(--accent);
+}
+
+/* view cards */
+.vc-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vc-title {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+}
+.vc-tag {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 4px;
+  padding: 1px 6px;
+  background: var(--good-bg);
+  color: var(--good-fg);
+}
+
+/* request list */
+.request-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 360px;
+  overflow-y: auto;
+}
+.request-list li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+  align-items: start;
+}
+.request-list li:first-child {
+  border-top: 0;
+}
+.rq-id {
+  font-size: 12px;
+  color: var(--muted);
+  padding-top: 2px;
+}
+.rq-text {
+  display: grid;
+  gap: 2px;
+}
+.rq-n {
+  white-space: nowrap;
+}
+
+/* action mix */
+.action-mix {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.action-mix summary {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) 40px;
+  gap: 10px;
+  align-items: center;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 3px 0;
+}
+.action-mix summary::-webkit-details-marker {
+  display: none;
+}
+.am-track {
+  display: block;
+}
+.am-bar {
+  display: block;
+  height: 12px;
+  border-radius: 3px;
+  min-width: 2px;
+}
+.am-n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.am-steps {
+  list-style: none;
+  margin: 4px 0 8px;
+  padding: 0 0 0 130px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+/* task page: Claude's summary of the task under the title, and its findings, each opening to its steps */
+.tp-summary {
+  margin: -4px 0 14px;
+  font-size: 15px;
+  color: var(--ink);
+  max-width: 75ch;
+}
+.tp-find {
+  margin-top: 14px;
+}
+.tp-findings {
+  margin: 0;
+  padding: 0 0 0 1.6em;
+  max-height: 520px;
+  overflow-y: auto;
+}
+.tp-findings > li {
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+.tp-findings > li:first-child {
+  border-top: 0;
+}
+.tp-findings summary,
+.tf-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.tp-findings summary {
+  cursor: pointer;
+  list-style-position: outside;
+}
+.tf-text {
+  flex: 1;
+  min-width: 0;
+}
+.tf-steps {
+  flex: none;
+  white-space: nowrap;
+}
+.tf-chips {
+  list-style: none;
+  margin: 6px 0 2px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+/* overview: Claude's goal, the summary on each task card, goals, and the digest sent */
+.ov-goal {
+  margin: -4px 0 14px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.ov-summary {
+  color: var(--text);
+}
+.ov-goals {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ov-goals li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.ov-goals li:first-child {
+  border-top: 0;
+}
+.ov-did {
+  font-size: 13px;
+}
+.ov-sent {
+  margin-top: 22px;
+}
+.ov-sent summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.ov-sent pre {
+  max-height: 320px;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  white-space: pre-wrap;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+}
+.log-notes {
+  margin-top: 22px;
+}

@@ -1,0 +1,76 @@
+/* box score: Lawson's session-facts table */
+.boxscore {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) repeat(7, minmax(92px, 1fr));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  margin: 0 0 14px;
+  overflow: hidden;
+}
+.bs-cell {
+  padding: 11px 14px;
+  border-left: 1px solid var(--border);
+  min-width: 0;
+}
+.bs-cell:first-child {
+  border-left: 0;
+}
+.boxscore dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.boxscore dd.bs-cert {
+  margin-top: 4px;
+  font-size: 11px;
+}
+.boxscore dd {
+  margin: 3px 0 0;
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bs-name dd {
+  font-family: var(--font-head);
+  font-size: 15px;
+}
+.bs-name .sub {
+  display: block;
+  font-size: 12px;
+  font-weight: 450;
+  color: var(--muted);
+  font-family: var(--font-body);
+}
+@media (max-width: 1100px) {
+  .boxscore {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .bs-name {
+    grid-column: 1 / -1;
+    border-bottom: 1px solid var(--border);
+  }
+  .bs-cell:nth-child(4n + 2) {
+    border-left: 0;
+  }
+}
+
+
+@media (max-width: 560px) {
+  .boxscore {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .bs-cell:nth-child(4n + 2) {
+    border-left: 1px solid var(--border);
+  }
+  .bs-cell:nth-child(2n) {
+    border-left: 0;
+  }
+}
+

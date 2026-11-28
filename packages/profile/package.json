@@ -1,0 +1,9 @@
+{
+  "name": "@atv/profile",
+  "private": true,
+  "version": "0.1.0",
+  "description": "What kind of work a session was, and which views it calls for: session facts, the digest sent to Claude, keyword rules, the prompt and schema, and the view planner.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@atv/model": "0.1.0", "@atv/ingest": "0.1.0", "@atv/evidence": "0.1.0" }
+}

@@ -1,0 +1,214 @@
+/* Design tokens. Lawson's tracescope-v3 surfaces and tones, the category hues eight prototypes share, and a dark
+   theme. Every colour in the app comes from a variable here; components never hardcode hex values. */
+
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 1000;
+  src: url('../fonts/dm-sans-latin-wght-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('../fonts/manrope-latin-wght-normal.woff2') format('woff2-variations');
+}
+
+:root {
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-head: 'Manrope', 'DM Sans', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+
+  /* surfaces */
+  --bg: #f6f7f4;
+  --surface: #ffffff;
+  --surface-2: #fbfcf9;
+  --surface-3: #f0f2ed;
+  --border: #e4e8e1;
+  --border-strong: #cddac1;
+  --ink: #213734;
+  --text: #263735;
+  --muted: #5f6962;
+  --faint: #5f6a64;
+  --accent: #28745b;
+  --focus: #2f8a70;
+
+  /* sidebar */
+  --sidebar: #142b2b;
+  --sidebar-text: #b2c5bc;
+  --sidebar-muted: #8fa89e;
+  --sidebar-active-bg: #c6e9ce;
+  --sidebar-active-text: #213e32;
+
+  /* tones (status, always paired with a word) */
+  --good-fg: #2f6b48;
+  --good-bg: #edf4e9;
+  --bad-fg: #a1341f;
+  --bad-bg: #fff0eb;
+  --warn-fg: #7a5a1e;
+  --warn-bg: #fcf3df;
+  --neutral-fg: #555f58;
+  --neutral-bg: #f0f2ed;
+  --info-fg: #3f6580;
+  --info-bg: #edf3f8;
+
+  /* category hues shared by the prototypes */
+  --c-explore: #2a78d6;
+  --c-edit: #eb6834;
+  --c-run: #1baf7a;
+  --c-test: #6250d6;
+  --c-plan: #eda100;
+  --c-delegate: #e87ba4;
+  --c-message: #8e8e93;
+  --c-prompt: #213734;
+  --c-thinking: #8e8e93;
+  --c-system: #a3aaa5;
+
+  /* diff */
+  --diff-add-bg: #e9f6ec;
+  --diff-add-fg: #1e5b33;
+  --diff-del-bg: #fdeceb;
+  --diff-del-fg: #8f2a1e;
+
+  /* quoted agent text: its own style, so "Agent said" never reads as our claim */
+  --quote-bg: #f7f5ee;
+  --quote-border: #d8cfae;
+  --quote-fg: #4a4536;
+
+  /* step families (FAMILY in @atv/evidence gist.ts): the category hues, so they follow the theme */
+  --f-talk: var(--c-message);
+  --f-understand: var(--c-explore);
+  --f-plan: var(--c-plan);
+  --f-change: var(--c-edit);
+  --f-check: var(--c-test);
+  --f-operate: var(--c-run);
+
+  /* Merge treemap: kind of change. Mixed from the category hues, so they follow the theme with no dark overrides */
+  --chg-added: color-mix(in srgb, var(--c-run) 30%, var(--surface));
+  --chg-modified: color-mix(in srgb, var(--c-edit) 30%, var(--surface));
+  --chg-deleted: color-mix(in srgb, var(--bad-fg) 20%, var(--surface));
+  --chg-read: var(--surface-3);
+
+  /* kinds of work (SWE_TASKS), as Claude labels steps. Always drawn next to their name, never colour alone; fills mix
+     them into the surface, so one set of hues works in both themes. */
+  --w-feature: #2a78d6;
+  --w-debug: #d64545;
+  --w-test: #6250d6;
+  --w-refactor: #0f9d8f;
+  --w-migration: #a8641c;
+  --w-review: #6d8a1f;
+  --w-explore: #6f8aa3;
+  --w-setup: #8a6d3b;
+  --w-docs: #c29a00;
+  --w-performance: #e07b00;
+  --w-security: #a3337a;
+  --w-ui: #e05aa0;
+  --w-other: #8e8e93;
+
+  --radius: 7px;
+  --shadow: 0 1px 2px rgb(20 43 43 / 6%), 0 4px 16px rgb(20 43 43 / 6%);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0f1716;
+  --surface: #162120;
+  --surface-2: #1a2726;
+  --surface-3: #22302e;
+  --border: #2b3a38;
+  --border-strong: #3a4d4a;
+  --ink: #e6efea;
+  --text: #d5e0db;
+  --muted: #a2b2ab;
+  --faint: #8b9b94;
+  --accent: #7fd1ad;
+  --focus: #7fd1ad;
+  --sidebar: #0a1212;
+  --sidebar-text: #b8cbc2;
+  --sidebar-muted: #8ea59b;
+  --sidebar-active-bg: #2c5a45;
+  --sidebar-active-text: #e8f6ee;
+  --good-fg: #9fdcb5;
+  --good-bg: #1d3328;
+  --bad-fg: #ffb4a3;
+  --bad-bg: #3a201b;
+  --warn-fg: #f0cf86;
+  --warn-bg: #352c17;
+  --neutral-fg: #c1ccc6;
+  --neutral-bg: #26322f;
+  --info-fg: #a9cdeb;
+  --info-bg: #1c2c39;
+  --c-explore: #5c9be6;
+  --c-edit: #f08a5f;
+  --c-run: #3cc893;
+  --c-test: #8d80e8;
+  --c-plan: #f2b736;
+  --c-delegate: #ee9bbb;
+  --c-message: #a6a6ab;
+  --c-prompt: #e6efea;
+  --c-thinking: #a6a6ab;
+  --c-system: #7e8984;
+  --diff-add-bg: #17301f;
+  --diff-add-fg: #a6e3b6;
+  --diff-del-bg: #3a1c19;
+  --diff-del-fg: #ffb4a8;
+  --quote-bg: #24221a;
+  --quote-border: #5d5536;
+  --quote-fg: #e2dbc0;
+  --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 16px rgb(0 0 0 / 30%);
+  color-scheme: dark;
+}
+
+/* follow the system until the person picks a theme */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #0f1716;
+    --surface: #162120;
+    --surface-2: #1a2726;
+    --surface-3: #22302e;
+    --border: #2b3a38;
+    --border-strong: #3a4d4a;
+    --ink: #e6efea;
+    --text: #d5e0db;
+    --muted: #a2b2ab;
+    --faint: #8b9b94;
+    --accent: #7fd1ad;
+    --focus: #7fd1ad;
+    --sidebar: #0a1212;
+    --sidebar-text: #b8cbc2;
+    --sidebar-muted: #8ea59b;
+    --sidebar-active-bg: #2c5a45;
+    --sidebar-active-text: #e8f6ee;
+    --good-fg: #9fdcb5;
+    --good-bg: #1d3328;
+    --bad-fg: #ffb4a3;
+    --bad-bg: #3a201b;
+    --warn-fg: #f0cf86;
+    --warn-bg: #352c17;
+    --neutral-fg: #c1ccc6;
+    --neutral-bg: #26322f;
+    --info-fg: #a9cdeb;
+    --info-bg: #1c2c39;
+    --c-explore: #5c9be6;
+    --c-edit: #f08a5f;
+    --c-run: #3cc893;
+    --c-test: #8d80e8;
+    --c-plan: #f2b736;
+    --c-delegate: #ee9bbb;
+    --c-message: #a6a6ab;
+    --c-prompt: #e6efea;
+    --c-thinking: #a6a6ab;
+    --c-system: #7e8984;
+    --diff-add-bg: #17301f;
+    --diff-add-fg: #a6e3b6;
+    --diff-del-bg: #3a1c19;
+    --diff-del-fg: #ffb4a8;
+    --quote-bg: #24221a;
+    --quote-border: #5d5536;
+    --quote-fg: #e2dbc0;
+    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 16px rgb(0 0 0 / 30%);
+    color-scheme: dark;
+  }
+}

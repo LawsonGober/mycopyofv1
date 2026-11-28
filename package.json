@@ -1,0 +1,34 @@
+{
+  "name": "agent-trace-viz",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Answers the question a developer has about an AI coding agent's session, with evidence from the log.",
+  "type": "module",
+  "workspaces": [
+    "packages/model",
+    "packages/ingest",
+    "packages/evidence",
+    "packages/profile",
+    "server",
+    "web"
+  ],
+  "engines": {
+    "node": ">=23.6"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @atv/web",
+    "build": "npm run build -w @atv/web",
+    "start": "npm run build && node server/start.mjs",
+    "serve": "node server/start.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test \"packages/*/test/*.test.ts\" \"server/test/*.test.mjs\" \"web/test/*.test.ts\"",
+    "test:a11y": "npm run build && node web/test/a11y.mjs",
+    "check-logs": "node scripts/check-logs.ts",
+    "new-view": "node scripts/new-view.ts",
+    "update-golden": "UPDATE_GOLDEN=1 node --test packages/evidence/test/golden.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "@atv/model",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Canonical types and vocabulary: Session, Step, FileVersion, Idea, Finding, Certainty, LogHealth.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" }
+}

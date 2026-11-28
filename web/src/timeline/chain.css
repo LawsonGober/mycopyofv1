@@ -1,0 +1,655 @@
+/* The timeline (Timeline.tsx) on the Overview and task pages: the chain of changes (Chain.tsx) in a card, its caption and
+   keys; then the Overview's "Worth checking" (Notes.tsx). The step panel (ChainPanel.tsx) is fixed to the right; on wide
+   screens the timeline makes room for it so the chain stays in view. */
+.wh-sec + .wh-sec {
+  margin-top: 22px;
+}
+.wh-sec {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.wh-h {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-family: var(--font-body);
+}
+.wh-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.wh-bar .wh-h {
+  margin-right: auto;
+}
+.wh-detail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (min-width: 1280px) {
+  .timeline {
+    transition: margin-right 0.15s;
+  }
+  .timeline.panel-open {
+    margin-right: 440px;
+  }
+}
+.tl-tasks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 0;
+  font-size: 12.5px;
+}
+
+/* the chain, shared */
+/* the card: the chain scrolls sideways inside it; the legend stays put along its foot */
+.chain-frame {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 10px);
+  min-width: 0;
+}
+.chain-box {
+  padding: 16px;
+  overflow-x: auto;
+}
+/* one quiet row: the task colours, a rule, then the marks */
+.chain-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+}
+.chain-legend .tl-tasks {
+  font-size: inherit;
+  gap: 4px 12px;
+}
+.chain-legend .tl-tasks + .chain-key {
+  border-left: 1px solid var(--border);
+  padding-left: 14px;
+}
+.chain-box.dimming [data-node]:not(.hl) {
+  opacity: 0.25;
+}
+[data-node] {
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.chain-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: inherit;
+  color: var(--muted);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.chain-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.key-flag {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--surface);
+  background: var(--warn-fg);
+}
+
+/* layout 1: icon chain */
+.ic {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 10px;
+}
+.ic-grp {
+  border-radius: 12px;
+  padding: 10px 10px 6px;
+  background: color-mix(in srgb, var(--k) 10%, var(--surface));
+  box-shadow: inset 0 4px 0 var(--k);
+  min-width: 0;
+  max-width: 100%;
+}
+.ic-gh {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  font-family: var(--font-body);
+  color: var(--muted);
+  margin: 0 0 6px;
+  min-width: 0;
+}
+.ic-n {
+  font-weight: 700;
+  color: var(--ink);
+}
+.ic-t {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 36ch;
+}
+.ic-nodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ic-nodes > li {
+  position: relative;
+}
+/* the link between marks */
+.ic-nodes > li + li::before {
+  content: '';
+  position: absolute;
+  top: 17px;
+  left: -6px;
+  width: 6px;
+  height: 2px;
+  background: var(--border-strong);
+}
+.ic-node {
+  position: relative;
+  background: none;
+  border: 0;
+  padding: 0;
+  width: 54px;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  color: inherit;
+  font: inherit;
+}
+.ic-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 2px solid var(--c);
+  color: var(--c);
+  position: relative;
+  z-index: 1;
+}
+.ic-node.run .ic-dot {
+  width: 26px;
+  height: 26px;
+  margin-block: 4px;
+  font-weight: 700;
+  font-size: 12px;
+  border-width: 1.5px;
+}
+.ic-node.run.pass .ic-dot {
+  background: var(--good-bg);
+  color: var(--good-fg);
+  border-color: var(--good-fg);
+}
+.ic-node.run.fail .ic-dot {
+  background: var(--bad-bg);
+  color: var(--bad-fg);
+  border-color: var(--bad-fg);
+}
+.ic-node.undone .ic-dot,
+.ic-node.failed .ic-dot {
+  border-style: dashed;
+}
+.ic-lb {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  max-width: 60px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ic-flag,
+.tr-badge {
+  font-weight: 800;
+}
+.ic-flag {
+  position: absolute;
+  top: -4px;
+  right: 2px;
+  z-index: 2;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  font-size: 10px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--surface);
+  color: var(--surface);
+}
+.ic-flag.warn {
+  background: var(--warn-fg);
+}
+.ic-flag.bad {
+  background: var(--bad-fg);
+}
+.ic-node.sel .ic-dot,
+.ic-node:focus-visible .ic-dot {
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 5px var(--ink);
+}
+.ic-node:focus-visible {
+  outline: none;
+}
+/* hover: the mark lifts and takes a wash of its own colour; the selected ring stays the stronger signal */
+.ic-dot {
+  transition:
+    transform 0.12s ease-out,
+    background-color 0.12s,
+    box-shadow 0.12s;
+}
+.ic-node:hover .ic-dot {
+  transform: translateY(-2px) scale(1.08);
+  background: color-mix(in srgb, var(--c) 14%, var(--surface));
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--c) 30%, transparent);
+}
+.ic-node.run:hover .ic-dot {
+  background: color-mix(in srgb, currentColor 18%, var(--surface));
+  box-shadow: 0 3px 8px color-mix(in srgb, currentColor 30%, transparent);
+}
+.ic-node.sel:hover .ic-dot {
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 5px var(--ink),
+    0 4px 10px color-mix(in srgb, var(--c) 30%, transparent);
+}
+.ic-node:hover .ic-lb {
+  color: var(--ink);
+}
+.ic-flag {
+  transition: transform 0.12s ease-out;
+}
+.ic-node:hover .ic-flag {
+  transform: translateY(-2px);
+}
+
+/* scoped to a task: other work came in between */
+.ic-gap {
+  align-self: center;
+  color: var(--muted);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 0 2px;
+  cursor: default;
+}
+
+/* layout 2: tracks */
+.tr {
+  display: block;
+}
+.tr text {
+  font-family: var(--font-body);
+}
+.tr-band {
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--muted);
+}
+.tr-lane {
+  font-size: 12px;
+  fill: var(--muted);
+}
+.tr-rail {
+  stroke: var(--border);
+  stroke-dasharray: 1 5;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+.tr-gap {
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+.tr-path {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.tr-run {
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.tr-badge {
+  font-size: 8.5px;
+}
+.tr-mark:focus-visible {
+  outline: none;
+}
+.tr-mark.sel .ring,
+.tr-mark:focus-visible .ring {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.tr-mark .ring {
+  transition: stroke-width 0.12s;
+}
+.tr-mark:hover .ring {
+  stroke-width: 3;
+  filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--ink) 25%, transparent));
+}
+/* a dimmed mark comes partway back under the pointer */
+.chain-box.dimming [data-node]:not(.hl):hover {
+  opacity: 0.7;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ic-dot,
+  .ic-flag,
+  .tr-mark .ring {
+    transition: none;
+  }
+  .ic-node:hover .ic-dot,
+  .ic-node:hover .ic-flag {
+    transform: none;
+  }
+}
+
+/* worth checking */
+.wh-checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.wh-check {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  gap: 2px 14px;
+  align-items: start;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 10px);
+  padding: 12px 16px;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.wh-check:hover,
+.wh-check.hl {
+  border-color: var(--ink);
+}
+.wh-k {
+  grid-row: 1 / 3;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+}
+.wh-t {
+  color: var(--ink);
+  font-weight: 600;
+}
+.wh-d {
+  grid-column: 2;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.wh-v {
+  grid-row: 1 / 3;
+  grid-column: 3;
+  align-self: center;
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .wh-check {
+    grid-template-columns: 30px minmax(0, 1fr);
+  }
+  .wh-v {
+    grid-row: auto;
+    grid-column: 2;
+  }
+}
+.wh-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wh-chip {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 6px 14px 6px 10px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+}
+.wh-chip:hover {
+  border-color: var(--border-strong);
+}
+.wh-chip svg {
+  color: var(--muted);
+}
+
+/* the step panel: like the step drawer, but beside the page rather than over it */
+.chain-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(420px, 100vw);
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  animation: cp-in 0.16s ease-out;
+}
+@keyframes cp-in {
+  from {
+    transform: translateX(24px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chain-panel,
+  .wh {
+    animation: none;
+    transition: none;
+  }
+}
+.chain-panel .drawer-head h2 {
+  font-size: 16px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.chain-panel .drawer-head h2:focus {
+  outline: none;
+}
+.chain-panel section h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-weight: 650;
+  margin-bottom: 6px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.cp-icon {
+  width: 24px;
+  display: grid;
+  place-items: center;
+  padding-top: 2px;
+}
+.cp-checks,
+.cp-files,
+.cp-marks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.cp-files li {
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+.cp-diff {
+  margin-top: 6px;
+}
+.cp-diff > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  min-width: 0;
+}
+.cp-diff > summary .mono {
+  overflow-wrap: anywhere;
+}
+.cp-delta {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.cp-diff .diff {
+  margin-top: 6px;
+}
+.cp-ctx {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 0;
+  font-size: 13.5px;
+}
+.cp-ctx dt {
+  color: var(--muted);
+}
+.cp-ctx dd {
+  margin: 0;
+  min-width: 0;
+}
+.cp-mark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  text-align: left;
+}
+.cp-mark-i {
+  display: inline-grid;
+  place-items: center;
+  min-width: 14px;
+  font-weight: 700;
+  font-size: 12px;
+  align-self: center;
+}
+.cp-full {
+  margin-top: 8px;
+  justify-self: start;
+}
+
+
+/* one turn: your message (Recorded), then the agent's groups that answered it, each with Claude's summary (Inferred) */
+.ic-turn {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.ic-agent {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.ic-agent > .ic {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ic-bot {
+  flex: none;
+  margin-top: 12px; /* level with the group headings */
+  color: var(--muted);
+}
+.ic-user {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.ic-q {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ic-q:hover q,
+.ic-q:focus-visible q {
+  text-decoration: underline;
+}
+.tr-you {
+  cursor: pointer;
+}
+.tr-you rect {
+  fill: var(--quote-bg);
+  stroke: var(--border, color-mix(in srgb, var(--muted) 30%, transparent));
+}
+.tr-you text {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+.tr-you:hover rect,
+.tr-you:focus-visible rect {
+  stroke: var(--ink);
+}
+
+/* the rails and the path sit over the request bands: let the pointer through to the band's tip */
+.tr-rail,
+.tr-path,
+.tr-gap {
+  pointer-events: none;
+}
+.ic-gh[data-tip] {
+  cursor: default;
+}
